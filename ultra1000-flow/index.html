@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>울트라 1000 재고 흐름</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F2F4F6; --surface:#fff; --surface2:#F9FAFB;
+  --ink:#191F28; --ink2:#4E5968; --ink3:#8B95A1; --line:#E5E8EB;
+  --blue:#3182F6; --blue-bg:#EBF2FE;
+  --red:#F04452; --red-bg:#FEF0F1;
+  --orange:#FF9F43; --orange-bg:#FFF4E6;
+  --purple:#8B5CF6; --purple-bg:#F3EFFE;
+  --green:#00C285; --green-bg:#E7F9F3;
+  --gray:#B0B8C1; --gray-bg:#F2F4F6;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161C; --surface:#1C2028; --surface2:#20242D;
+  --ink:#F2F4F6; --ink2:#B0B8C1; --ink3:#6B7684; --line:#2E333D;
+  --blue:#5B9EFF; --blue-bg:#1B2A42;
+  --red:#FF6B74; --red-bg:#3A1E22;
+  --orange:#FFB366; --orange-bg:#3A2C18;
+  --purple:#AD8CFA; --purple-bg:#2A2340;
+  --green:#3DDBA8; --green-bg:#153A30;
+  --gray:#6B7684; --gray-bg:#20242D;
+}}
+:root[data-theme="dark"]{
+  --bg:#13161C; --surface:#1C2028; --surface2:#20242D;
+  --ink:#F2F4F6; --ink2:#B0B8C1; --ink3:#6B7684; --line:#2E333D;
+  --blue:#5B9EFF; --blue-bg:#1B2A42;
+  --red:#FF6B74; --red-bg:#3A1E22;
+  --orange:#FFB366; --orange-bg:#3A2C18;
+  --purple:#AD8CFA; --purple-bg:#2A2340;
+  --green:#3DDBA8; --green-bg:#153A30;
+  --gray:#6B7684; --gray-bg:#20242D;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:32px 16px 72px}
+header{margin-bottom:28px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:6px}
+h1{font-size:23px;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+.sub{font-size:14px;color:var(--ink2);line-height:1.5}
+
+.tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--surface2);padding:4px;border-radius:14px}
+.tab{flex:1;text-align:center;padding:10px 8px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--ink3);cursor:pointer;border:none;background:transparent;font-family:inherit}
+.tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+.panel{display:none}
+.panel.active{display:block}
+
+.flowcard{background:var(--surface);border-radius:20px;padding:24px 20px;margin-bottom:14px}
+.flow-step{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.flow-step + .flow-step{border-top:1px solid var(--line)}
+.step-label{font-size:14.5px;color:var(--ink2);font-weight:500}
+.step-val{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.step-val.neg{color:var(--red)}
+.step-val.base{font-size:26px;font-weight:800}
+.step-op{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--red-bg);color:var(--red);font-size:13px;font-weight:800;margin-right:8px}
+.step-op.plus{background:var(--green-bg);color:var(--green)}
+
+.divider{height:1px;background:var(--line);margin:4px 0 16px}
+.result-row{display:flex;align-items:center;justify-content:space-between;background:var(--blue-bg);border-radius:14px;padding:16px 18px;margin:14px 0}
+.result-row .lbl{font-size:14px;font-weight:600;color:var(--ink)}
+.result-row .val{font-size:24px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+
+.vs-row{display:flex;gap:10px;margin:14px 0}
+.vs-box{flex:1;background:var(--surface2);border-radius:14px;padding:16px 14px;text-align:center}
+.vs-box .vlbl{font-size:12.5px;color:var(--ink3);font-weight:600;margin-bottom:6px}
+.vs-box .vval{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.vs-arrow{display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:18px;width:20px}
+
+.gap-card{background:var(--red-bg);border-radius:16px;padding:18px 20px;text-align:center;margin:16px 0}
+.gap-card .glbl{font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:4px}
+.gap-card .gval{font-size:32px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+.gap-card .gsub{font-size:12.5px;color:var(--ink3);margin-top:4px}
+
+.cause-title{font-size:14px;font-weight:700;margin:20px 0 10px;display:flex;align-items:center;gap:6px}
+.cause-row{display:flex;align-items:center;gap:12px;padding:12px 0}
+.cause-row + .cause-row{border-top:1px solid var(--line)}
+.cause-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cause-name{flex:1;font-size:14px;color:var(--ink)}
+.cause-desc{font-size:11.5px;color:var(--ink3);display:block;margin-top:2px}
+.cause-bar-wrap{width:90px;flex-shrink:0}
+.cause-track{background:var(--surface2);border-radius:5px;height:8px;overflow:hidden}
+.cause-fill{height:100%;border-radius:5px}
+.cause-val{width:56px;text-align:right;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+.cause-val.neg{color:var(--green)}
+
+.detail-toggle{font-size:12.5px;color:var(--blue);font-weight:600;cursor:pointer;margin-top:8px;display:inline-block;user-select:none}
+.detail-box{display:none;background:var(--surface2);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:12.5px}
+.detail-box.open{display:block}
+.detail-box table{width:100%;border-collapse:collapse}
+.detail-box th{text-align:left;font-size:11px;color:var(--ink3);font-weight:600;padding:4px 0;text-transform:uppercase}
+.detail-box td{padding:5px 0;font-size:12.5px;border-top:1px solid var(--line)}
+.detail-box td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+.unexplained{background:var(--gray-bg);border-radius:14px;padding:16px 18px;margin-top:16px;display:flex;align-items:center;justify-content:space-between}
+.unexplained .ulbl{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.unexplained .ulbl small{display:block;font-size:11.5px;color:var(--ink3);font-weight:400;margin-top:2px}
+.unexplained .uval{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+footer{margin-top:28px;font-size:11.5px;color:var(--ink3);line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">울트라 1000 SUL 라인 · 2026-12-01 기준</div>
+  <h1>최초입고부터 지금까지, 어디로 갔나</h1>
+  <div class="sub">최초입고 − 판매 − 교환 = 이론상 남아야 할 재고. 실제 창고 재고와 비교해서 차이(오차)가 어디서 나오는지 끝까지 쪼갰습니다.</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-p="hood7d">7D 후드</button>
+  <button class="tab" data-p="hood">후드 다운</button>
+  <button class="tab" data-p="plain">다운(무후드)</button>
+</div>
+
+<div id="panels"></div>
+
+<footer>
+  최초입고: 입고수량 취합(9/17~11/17) · 판매/교환: 6개 채널 원본 누적(~12/1) · 창고재고: 11/30 실사 · 진행중·리스크/CNF/기타: 각 채널·CNF·팝업 원장 원본
+</footer>
+</div>
+
+<script>
+const PRODUCTS = {
+  hood7d: {
+    name: "7D 후드 다운 재킷", inbound: 1049, sold: 501, exchange: 19,
+    actual: 201,
+    causes: [
+      {key:"risk", label:"진행중·리스크", desc:"출고됐지만 아직 확정 안 된 주문", val:12},
+      {key:"cnfout", label:"CNF 불량 출고", desc:"반품품 + 창고 자체검수 불량, 수선업체 보유중", val:222},
+      {key:"other", label:"팝업 매장 이동", desc:"창고→매장 재고 이동(판매 아님)", val:100,
+        detail:[["시작재고 · 더현대 오모테산도",56],["시작재고 · 더현대 충청",16],["시작재고 · 아난티 코브",20],["입고 · 아난티 코브",8]]},
+      {key:"cnfin", label:"CNF 양품화 복귀", desc:"수선 끝나고 창고로 돌아온 수량", val:0, sign:-1},
+    ],
+  },
+  hood: {
+    name: "후드 다운 재킷", inbound: 3247, sold: 881, exchange: 35,
+    actual: 1712,
+    causes: [
+      {key:"risk", label:"진행중·리스크", desc:"출고됐지만 아직 확정 안 된 주문", val:29},
+      {key:"cnfout", label:"CNF 불량 출고", desc:"반품품 + 창고 자체검수 불량, 수선업체 보유중", val:317},
+      {key:"other", label:"팝업 매장 이동", desc:"창고→매장 재고 이동(판매 아님)", val:209,
+        detail:[["시작재고 · 더현대 오모테산도",88],["시작재고 · 더현대 충청",51],["시작재고 · 아난티 코브",31],["입고 · 더현대 충청",11],["입고 · 아난티 코브",28]]},
+      {key:"cnfin", label:"CNF 양품화 복귀", desc:"수선 끝나고 창고로 돌아온 수량", val:160, sign:-1},
+    ],
+  },
+  plain: {
+    name: "다운 재킷(무후드)", inbound: 1040, sold: 259, exchange: 11,
+    actual: 516,
+    causes: [
+      {key:"risk", label:"진행중·리스크", desc:"출고됐지만 아직 확정 안 된 주문", val:11},
+      {key:"cnfout", label:"CNF 불량 출고", desc:"반품품 + 창고 자체검수 불량, 수선업체 보유중", val:140},
+      {key:"other", label:"팝업 매장 이동", desc:"창고→매장 재고 이동(판매 아님)", val:81,
+        detail:[["시작재고 · 더현대 오모테산도",34],["시작재고 · 더현대 충청",20],["시작재고 · 아난티 코브",15],["입고 · 아난티 코브",12]]},
+      {key:"cnfin", label:"CNF 양품화 복귀", desc:"수선 끝나고 창고로 돌아온 수량", val:23, sign:-1},
+    ],
+  },
+};
+const COLOR = {risk:"var(--purple)", cnfout:"var(--red)", other:"var(--orange)", cnfin:"var(--green)"};
+
+function render(key){
+  const p = PRODUCTS[key];
+  const theory = p.inbound - p.sold - p.exchange;
+  const gap = theory - p.actual;
+  const causeNet = p.causes.reduce((s,c)=> s + (c.sign===-1 ? -c.val : c.val), 0);
+  const unexplained = gap - causeNet;
+  const maxCause = Math.max(...p.causes.map(c=>c.val));
+
+  return `
+  <div class="flowcard">
+    <div class="flow-step"><span class="step-label">최초입고</span><span class="step-val base">${p.inbound.toLocaleString()}</span></div>
+    <div class="flow-step"><span class="step-label"><span class="step-op">−</span>판매</span><span class="step-val neg">${p.sold.toLocaleString()}</span></div>
+    <div class="flow-step"><span class="step-label"><span class="step-op">−</span>교환</span><span class="step-val neg">${p.exchange.toLocaleString()}</span></div>
+    <div class="result-row"><span class="lbl">이론상 남아야 할 재고</span><span class="val">${theory.toLocaleString()}</span></div>
+
+    <div class="vs-row">
+      <div class="vs-box"><div class="vlbl">이론상 재고</div><div class="vval">${theory.toLocaleString()}</div></div>
+      <div class="vs-arrow">vs</div>
+      <div class="vs-box"><div class="vlbl">실제 창고재고(11/30)</div><div class="vval">${p.actual.toLocaleString()}</div></div>
+    </div>
+
+    <div class="gap-card">
+      <div class="glbl">오차 (이론 − 실제)</div>
+      <div class="gval">${gap.toLocaleString()}개</div>
+      <div class="gsub">이 차이가 어디서 나오는지 아래에서 확인하세요</div>
+    </div>
+  </div>
+
+  <div class="flowcard">
+    <div class="cause-title">오차 분해</div>
+    ${p.causes.map(c=>{
+      const pct = Math.max(c.val/maxCause*100, c.val>0?3:0);
+      const hasDetail = !!c.detail;
+      return `
+      <div class="cause-row">
+        <span class="cause-dot" style="background:${COLOR[c.key]}"></span>
+        <div class="cause-name">${c.label}<span class="cause-desc">${c.desc}</span>${hasDetail?`<span class="detail-toggle" onclick="this.nextElementSibling.classList.toggle('open')">자세히 ▾</span><div class="detail-box"><table>${c.detail.map(d=>`<tr><td>${d[0]}</td><td>${d[1].toLocaleString()}</td></tr>`).join("")}</table></div>`:""}</div>
+        <div class="cause-bar-wrap"><div class="cause-track"><div class="cause-fill" style="width:${pct}%;background:${COLOR[c.key]}"></div></div></div>
+        <span class="cause-val ${c.sign===-1?'neg':''}">${c.sign===-1?'−':'+'}${c.val.toLocaleString()}</span>
+      </div>`;
+    }).join("")}
+    <div class="unexplained">
+      <span class="ulbl">그래도 안 맞는 부분<small>반품 재입고 지연 등으로 추정, 추적 안 됨</small></span>
+      <span class="uval">${unexplained>=0?'+':''}${unexplained.toLocaleString()}</span>
+    </div>
+  </div>`;
+}
+
+const panelsEl = document.getElementById("panels");
+function show(key){
+  panelsEl.innerHTML = render(key);
+}
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    show(btn.dataset.p);
+  });
+});
+show("hood7d");
+</script>
+</body>
+</html>
