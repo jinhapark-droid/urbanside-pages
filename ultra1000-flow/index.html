@@ -103,10 +103,30 @@ h1{font-size:23px;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
 .unexplained .uval{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
 
 footer{margin-top:28px;font-size:11.5px;color:var(--ink3);line-height:1.6;text-align:center}
+
+.lockscreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.lockcard{background:var(--surface);border-radius:20px;padding:32px 28px;max-width:320px;width:100%;text-align:center}
+.lockcard .licon{width:44px;height:44px;border-radius:14px;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:20px}
+.lockcard h2{font-size:17px;font-weight:700;margin:0 0 6px}
+.lockcard p{font-size:13px;color:var(--ink2);margin:0 0 20px}
+.lockcard input{width:100%;border:1.5px solid var(--line);background:var(--surface2);border-radius:12px;padding:13px 14px;font-size:16px;text-align:center;color:var(--ink);font-family:inherit;letter-spacing:.05em;margin-bottom:10px}
+.lockcard input:focus{outline:none;border-color:var(--blue)}
+.lockcard button{width:100%;border:none;background:var(--blue);color:#fff;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.lockcard .lerr{font-size:12.5px;color:var(--red);margin-top:10px;min-height:16px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="lock" class="lockscreen">
+  <div class="lockcard">
+    <div class="licon">🔒</div>
+    <h2>비밀번호가 필요해요</h2>
+    <p>울트라 1000 재고 흐름 페이지</p>
+    <input id="pw-input" type="password" inputmode="numeric" placeholder="비밀번호" autofocus>
+    <button id="pw-btn">확인</button>
+    <div class="lerr" id="pw-err"></div>
+  </div>
+</div>
+<div class="wrap" id="main" style="display:none">
 <header>
   <div class="eyebrow">울트라 1000 SUL 라인 · 2026-12-01 기준</div>
   <h1>최초입고부터 지금까지, 어디로 갔나</h1>
@@ -127,42 +147,32 @@ footer{margin-top:28px;font-size:11.5px;color:var(--ink3);line-height:1.6;text-a
 </div>
 
 <script>
-const PRODUCTS = {
-  hood7d: {
-    name: "7D 후드 다운 재킷", inbound: 1049, sold: 501, exchange: 19,
-    actual: 201,
-    causes: [
-      {key:"risk", label:"진행중·리스크", desc:"출고됐지만 아직 확정 안 된 주문", val:12},
-      {key:"cnfout", label:"CNF 불량 출고", desc:"반품품 + 창고 자체검수 불량, 수선업체 보유중", val:222},
-      {key:"other", label:"팝업 매장 이동", desc:"창고→매장 재고 이동(판매 아님)", val:100,
-        detail:[["시작재고 · 더현대 오모테산도",56],["시작재고 · 더현대 충청",16],["시작재고 · 아난티 코브",20],["입고 · 아난티 코브",8]]},
-      {key:"cnfin", label:"CNF 양품화 복귀", desc:"수선 끝나고 창고로 돌아온 수량", val:0, sign:-1},
-    ],
-  },
-  hood: {
-    name: "후드 다운 재킷", inbound: 3247, sold: 881, exchange: 35,
-    actual: 1712,
-    causes: [
-      {key:"risk", label:"진행중·리스크", desc:"출고됐지만 아직 확정 안 된 주문", val:29},
-      {key:"cnfout", label:"CNF 불량 출고", desc:"반품품 + 창고 자체검수 불량, 수선업체 보유중", val:317},
-      {key:"other", label:"팝업 매장 이동", desc:"창고→매장 재고 이동(판매 아님)", val:209,
-        detail:[["시작재고 · 더현대 오모테산도",88],["시작재고 · 더현대 충청",51],["시작재고 · 아난티 코브",31],["입고 · 더현대 충청",11],["입고 · 아난티 코브",28]]},
-      {key:"cnfin", label:"CNF 양품화 복귀", desc:"수선 끝나고 창고로 돌아온 수량", val:160, sign:-1},
-    ],
-  },
-  plain: {
-    name: "다운 재킷(무후드)", inbound: 1040, sold: 259, exchange: 11,
-    actual: 516,
-    causes: [
-      {key:"risk", label:"진행중·리스크", desc:"출고됐지만 아직 확정 안 된 주문", val:11},
-      {key:"cnfout", label:"CNF 불량 출고", desc:"반품품 + 창고 자체검수 불량, 수선업체 보유중", val:140},
-      {key:"other", label:"팝업 매장 이동", desc:"창고→매장 재고 이동(판매 아님)", val:81,
-        detail:[["시작재고 · 더현대 오모테산도",34],["시작재고 · 더현대 충청",20],["시작재고 · 아난티 코브",15],["입고 · 아난티 코브",12]]},
-      {key:"cnfin", label:"CNF 양품화 복귀", desc:"수선 끝나고 창고로 돌아온 수량", val:23, sign:-1},
-    ],
-  },
+const ENC = {
+  salt: "xdBkBFUKDVHB6c6xFp/Yxg==",
+  iv: "QYLUOaRE/xuGWu5k",
+  ct: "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"
 };
+let PRODUCTS = null;
 const COLOR = {risk:"var(--purple)", cnfout:"var(--red)", other:"var(--orange)", cnfin:"var(--green)"};
+
+function b64ToBuf(b64){
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  return buf;
+}
+async function unlock(password){
+  const salt = b64ToBuf(ENC.salt);
+  const iv = b64ToBuf(ENC.iv);
+  const ct = b64ToBuf(ENC.ct);
+  const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations:100000, hash:"SHA-256"},
+    baseKey, {name:"AES-GCM", length:256}, false, ["decrypt"]
+  );
+  const plainBuf = await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, ct);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
 
 function render(key){
   const p = PRODUCTS[key];
@@ -223,7 +233,46 @@ document.querySelectorAll(".tab").forEach(btn=>{
     show(btn.dataset.p);
   });
 });
-show("hood7d");
+
+const lockEl = document.getElementById("lock");
+const mainEl = document.getElementById("main");
+const pwInput = document.getElementById("pw-input");
+const pwBtn = document.getElementById("pw-btn");
+const pwErr = document.getElementById("pw-err");
+
+async function tryUnlock(){
+  const pw = pwInput.value.trim();
+  if (!pw) return;
+  pwBtn.disabled = true;
+  pwErr.textContent = "";
+  try {
+    PRODUCTS = await unlock(pw);
+    lockEl.style.display = "none";
+    mainEl.style.display = "block";
+    show("hood7d");
+    try { sessionStorage.setItem("u1k_pw", pw); } catch(e){}
+  } catch(e){
+    pwErr.textContent = "비밀번호가 틀렸어요";
+    pwInput.value = "";
+    pwInput.focus();
+  } finally {
+    pwBtn.disabled = false;
+  }
+}
+pwBtn.addEventListener("click", tryUnlock);
+pwInput.addEventListener("keydown", e=>{ if (e.key==="Enter") tryUnlock(); });
+
+(async ()=>{
+  try {
+    const saved = sessionStorage.getItem("u1k_pw");
+    if (saved){
+      PRODUCTS = await unlock(saved);
+      lockEl.style.display = "none";
+      mainEl.style.display = "block";
+      show("hood7d");
+    }
+  } catch(e){}
+})();
 </script>
 </body>
 </html>
