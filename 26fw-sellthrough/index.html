@@ -277,7 +277,7 @@ button{font:inherit;color:inherit}
     <div class="kpi"><div class="lab">실재고</div><div class="val tnum" id="iv-val">—</div><div class="sub" id="iv-sub">—</div></div>
     <div class="kpi"><div class="lab">취소·반품 누적</div><div class="val tnum" id="cx-val">—</div><div class="sub" id="cx-sub">—</div></div>
     <div class="kpi"><div class="lab">예상 최종 소진율</div><div class="val tnum" id="pr-val">—</div><div class="sub" id="pr-sub">—</div></div>
-    <div class="kpi"><div class="lab">예상 최종 매출</div><div class="val tnum" id="pv-val">—</div><div class="sub" id="pv-sub">—</div></div>
+    <div class="kpi"><div class="lab">예상 최종 매출 <span class="badge">추정</span></div><div class="val tnum" id="pv-val">—</div><div class="sub" id="pv-sub">—</div></div>
   </section>
 
   <div class="duo">
@@ -400,7 +400,7 @@ function render(D){
   // 히어로
   const gap=k.season_progress-target,behind=gap<-0.03;
   $('cum').innerHTML=`${won(k.cum_actual)}<small>원</small>`;
-  $('cum-sub').innerHTML=`목표 ${eok(k.season_target)}원 중 <b>${pct(k.season_progress)}</b> 달성 · <span class="badge ${behind?'red':gap<0?'orange':'blue'}">오늘 목표 대비 ${gap>=0?'+':''}${(gap*100).toFixed(1)}%p</span>`;
+  $('cum-sub').innerHTML=`시즌 목표 ${eok(k.season_target)}원 중 <b>${pct(k.season_progress)}</b> 달성 · <span class="badge ${behind?'red':gap<0?'orange':'blue'}">오늘 목표 대비 ${gap>=0?'+':''}${(gap*100).toFixed(1)}%p</span>`;
   fill($('cum-fill'),k.season_progress,behind?'red':gap<0?'orange':'blue');$('cum-mark').style.left=Math.min(100,target*100)+'%';
   $('cum-left').textContent=`현재 ${pct(k.season_progress)}`;$('cum-right').textContent=`오늘 목표 ${pct(target)}`;
 
@@ -436,7 +436,7 @@ function render(D){
   // 예상 최종 (실재고 85% 추가 소진, 시즌오프 -7%)
   const avgP=sold?rev/sold:0,fut=realT*0.85;
   $('pr-val').textContent=pct(Math.min(1,(sold+fut)/(sold+realT)));$('pr-sub').textContent=`현재 재고 대비 ${pct(sold/(sold+realT))} · 남은 실재고 85% 추가 판매 가정`;
-  $('pv-val').textContent=eok(k.cum_actual+fut*avgP*0.93)+'원';$('pv-sub').textContent=`평균단가 ${won(avgP)}원 · 시즌오프 -7% 반영`;
+  $('pv-val').textContent=eok(k.cum_actual+fut*avgP*0.93)+'원';$('pv-sub').textContent=`실매출 ${eok(k.cum_actual)} + 남은 재고 85% 판매 가정 (평균단가 ${won(avgP)}원, 시즌오프 -7%) · 목표 대비 ${(k.cum_actual+fut*avgP*0.93-k.season_target)>=0?'+':''}${eok(k.cum_actual+fut*avgP*0.93-k.season_target)}원`;
 
   // 월별
   const cxM={};(D.cancels||[]).forEach(r=>cxM[r.month]=(cxM[r.month]||0)+r.amount);
