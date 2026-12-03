@@ -109,10 +109,20 @@ button{font:inherit;color:inherit}
 .r3leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 16px;font-size:12.5px;color:var(--t2)}
 .r3leg span{display:inline-flex;align-items:center;gap:5px}.r3leg b{width:8px;height:8px;border-radius:2px;display:inline-block}
 .r3list{display:flex;flex-direction:column;gap:10px}
-.r3row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
-.r3row .nm{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3row summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;cursor:pointer;list-style:none;padding:2px 0}
+.r3row summary::-webkit-details-marker{display:none}
+.r3row .nm{font-size:14px;font-weight:600;line-height:1.4}
+.r3row .nm::before{content:'›';display:inline-block;width:12px;color:var(--t3);transition:transform .15s}
+.r3row[open]>summary .nm::before{transform:rotate(90deg)}
 .r3row .v{font-size:14px;font-weight:700;white-space:nowrap}.r3row .v small{color:var(--t3);font-weight:500;margin-left:4px}
-.r3row .bar{grid-column:1/3;height:6px}
+.r3row summary .bar{grid-column:1/3;height:6px}
+.r3bd{margin:8px 0 6px 12px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:12px}
+.r3c .r3ch{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--t2)}.r3c .cn{font-weight:700;color:var(--t1)}
+.r3c .bar{height:5px;margin:5px 0 7px}
+.szs{display:flex;flex-wrap:wrap;gap:6px}
+.szc{font-size:12px;color:var(--t2);background:var(--card);border-radius:8px;padding:3px 8px;white-space:nowrap}.szc b{color:var(--t1)}
+.r3e{margin:0;font-size:13px;color:var(--t3)}
+.r3more{margin:8px 0 0 12px;display:flex;flex-direction:column;gap:10px}
 
 /* 품목 */
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
@@ -438,15 +448,24 @@ function render(D){
   // 최근 3일 매출 비중 (주문 원본 결제금액, 팝업 제외)
   const IR=D.insights||{},RI=IR.rev_items||[],RC=IR.rev_channels||[];
   if(RI.length){const tot=RI.reduce((a,r)=>a+r.rev,0),md=s=>s.slice(5).replace('-','/');
-    const sn=n=>n.replace(/^(에일러론|제로인 옥타|써모코어|플랩 90 폴라텍 알파 다이렉트|플랩 190 폴라텍 알파 다이렉트|미스릴 옥타|이지모드|플랩)\s+/,'');
-    $('r3desc').textContent=`${md(IR.start)}~${md(IR.end)} 결제 · 팝업 제외 · VAT 포함`;
+    $('r3desc').textContent=`${md(IR.start)}~${md(IR.end)} 결제 · 팝업 포함 · VAT 포함`;
+    const POP={'팝업 더현대 충청':'#8B5CF6','팝업 아난티 코브':'#C4A7FA','팝업 더현대 오모테산도':'#5B21B6'};
+    const chc=c=>CH_COLOR[c]||POP[c]||(c.startsWith('팝업')?'#8B5CF6':'#B0B8C1'),chn=c=>c.replace(/^팝업 (더현대 )?/,'팝업 ');
     $('r3tot').innerHTML=`${eok(tot)}원<small>${won(RI.reduce((a,r)=>a+r.qty,0))}개</small>`;
-    $('r3mix').innerHTML=RC.map(c=>`<i title="${esc(c.ch)} ${pct(c.rev/tot)}" style="width:${c.rev/tot*100}%;background:${CH_COLOR[c.ch]||'#B0B8C1'}"></i>`).join('');
-    $('r3leg').innerHTML=RC.map(c=>`<span><b style="background:${CH_COLOR[c.ch]||'#B0B8C1'}"></b>${esc(c.ch)} ${pct(c.rev/tot)}</span>`).join('');
+    $('r3mix').innerHTML=RC.map(c=>`<i title="${esc(chn(c.ch))} ${pct(c.rev/tot)}" style="width:${c.rev/tot*100}%;background:${chc(c.ch)}"></i>`).join('');
+    $('r3leg').innerHTML=RC.map(c=>`<span><b style="background:${chc(c.ch)}"></b>${esc(chn(c.ch))} ${pct(c.rev/tot)}</span>`).join('');
     const TOP=6,top=RI.slice(0,TOP),rest=RI.slice(TOP),restRev=rest.reduce((a,r)=>a+r.rev,0),mx=top[0].rev;
-    const row=(nm,rev,qty,w,c)=>`<div class="r3row"><div class="nm" title="${esc(nm)}">${esc(nm)}</div><div class="v tnum">${pct(rev/tot)}<small>${eok(rev)} · ${won(qty)}개</small></div><div class="bar"><i style="width:${w}%;background:var(--${c})"></i></div></div>`;
-    $('r3list').innerHTML=top.map(r=>row(sn(r.name),r.rev,r.qty,r.rev/mx*100,'blue')).join('')+
-      (rest.length?row(`그 외 ${rest.length}개 품목`,restRev,rest.reduce((a,r)=>a+r.qty,0),restRev/mx*100,'t4'):'');
+    // 품목을 누르면 그 품목의 컬러·사이즈 비율(수량 기준)이 펼쳐진다
+    const SZO=['XS','S','M','L','XL','XXL','2XL','3XL','OS'],SK={};(IR.rev_skus||[]).forEach(s=>(SK[s.name]??=[]).push(s));
+    const breakdown=name=>{const rows=SK[name]||[],iq=rows.reduce((a,s)=>a+s.qty,0);if(!iq)return '<div class="r3bd"><p class="r3e">컬러·사이즈 내역 없음</p></div>';
+      const byC={};rows.forEach(s=>{const c=(byC[s.color]??={q:0,rev:0,sz:[]});c.q+=s.qty;c.rev+=s.rev;if(s.qty)c.sz.push(s);});
+      return '<div class="r3bd">'+Object.entries(byC).sort((a,b)=>b[1].q-a[1].q).map(([c,v])=>{
+        const sz=v.sz.sort((a,b)=>SZO.indexOf(a.size)-SZO.indexOf(b.size)).map(s=>`<span class="szc"><b>${esc(s.size==='OS'?'원사이즈':s.size)}</b> ${won(s.qty)}개 · ${pct(s.qty/v.q)}</span>`).join('');
+        return `<div class="r3c"><div class="r3ch"><span class="cn">${esc(c)}</span><span class="tnum">${pct(v.q/iq)} · ${won(v.q)}개 · ${eok(v.rev)}</span></div><div class="bar"><i style="width:${v.q/iq*100}%"></i></div><div class="szs">${sz}</div></div>`;}).join('')+'</div>';};
+    const row=(nm,rev,qty,w,c,body)=>`<details class="r3row"><summary><div class="nm">${esc(nm)}</div><div class="v tnum">${pct(rev/tot)}<small>${eok(rev)} · ${won(qty)}개</small></div><div class="bar"><i style="width:${w}%;background:var(--${c})"></i></div></summary>${body}</details>`;
+    const itemRow=r=>row(r.name,r.rev,r.qty,r.rev/mx*100,'blue',breakdown(r.name));
+    $('r3list').innerHTML=top.map(itemRow).join('')+
+      (rest.length?row(`그 외 ${rest.length}개 품목`,restRev,rest.reduce((a,r)=>a+r.qty,0),restRev/mx*100,'t4',`<div class="r3more">${rest.map(itemRow).join('')}</div>`):'');
   }else $('r3card').style.display='none';
 
   // ── 공통 조각 ──
