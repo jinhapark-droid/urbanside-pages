@@ -286,7 +286,7 @@ button{font:inherit;color:inherit}
     <div class="months" id="months"></div>
   </section>
   <section class="card" id="r3card">
-    <div class="card-h"><div><h2 id="r3title">최근 3일 매출 비중</h2><p class="desc" id="r3desc">—</p></div><div class="seg" id="r3seg"><button data-p="3" class="on">3일</button><button data-p="7">7일</button><button data-p="14">14일</button></div></div>
+    <div class="card-h"><div><h2 id="r3title">최근 3일 매출 비중</h2><p class="desc" id="r3desc">—</p></div><div class="seg" id="r3seg"><button data-p="1">1일</button><button data-p="3" class="on">3일</button><button data-p="7">7일</button><button data-p="14">14일</button></div></div>
     <div class="r3tot tnum" id="r3tot"></div>
     <div class="mix r3mix" id="r3mix"></div><div class="r3leg" id="r3leg"></div>
     <div class="r3list" id="r3list"></div>
@@ -455,7 +455,7 @@ function render(D){
     $('r3title').textContent=`최근 ${pd}일 매출 비중`;
     if(!RI.length){$('r3desc').textContent='해당 기간 판매 없음';$('r3tot').innerHTML='';$('r3mix').innerHTML='';$('r3leg').innerHTML='';$('r3list').innerHTML='';return;}
     const tot=RI.reduce((a,r)=>a+r.rev,0);
-    $('r3desc').textContent=`${mdd(S.start)}~${mdd(S.end)} 결제 · 팝업 포함 · VAT 포함`;
+    $('r3desc').textContent=`${mdd(S.start)}${S.start===S.end?"":"~"+mdd(S.end)} 결제 · 팝업 포함 · VAT 포함`;
     $('r3tot').innerHTML=`${eok(tot)}원<small>${won(RI.reduce((a,r)=>a+r.qty,0))}개</small>`;
     $('r3mix').innerHTML=RC.map(c=>`<i title="${esc(chn(c.ch))} ${pct(c.rev/tot)}" style="width:${c.rev/tot*100}%;background:${chc(c.ch)}"></i>`).join('');
     $('r3leg').innerHTML=RC.map(c=>`<span><b style="background:${chc(c.ch)}"></b>${esc(chn(c.ch))} ${pct(c.rev/tot)}</span>`).join('');

@@ -906,8 +906,8 @@ def main():
     prev3 = {D - dt.timedelta(days=i) for i in range(3, 6)}
     cs, cs14, r3, r3ch, mkq = (collections.Counter() for _ in range(5))
     p3, r3m = collections.Counter(), collections.Counter()   # 직전 3일 판매, 최근 3일 중 외부 마켓분
-    # 매출 비중 카드: 최근 3·7·14일 결제금액(VAT 포함, 원화)·수량, 팝업 포함, 품목·채널·(품목, 컬러, 사이즈)별
-    share = {p: {k: collections.Counter() for k in ('rev', 'q', 'ch', 'sku', 'skuq')} for p in (3, 7, 14)}
+    # 매출 비중 카드: 최근 1·3·7·14일 결제금액(VAT 포함, 원화)·수량, 팝업 포함, 품목·채널·(품목, 컬러, 사이즈)별
+    share = {p: {k: collections.Counter() for k in ('rev', 'q', 'ch', 'sku', 'skuq')} for p in (1, 3, 7, 14)}
     mix = collections.Counter()
     agg = collections.defaultdict(lambda: collections.Counter())   # 품목 → 금액·수량 합계
     weekly = collections.defaultdict(lambda: collections.Counter())  # (품목, 주 시작일) → paid, qty
@@ -923,7 +923,7 @@ def main():
             r3ch[r['ch']] += q
             if r['mkt']:
                 r3m[n] += q
-        for pdays, a in share.items():   # 매출 비중 카드(3·7·14일)는 팝업 지점까지 포함
+        for pdays, a in share.items():   # 매출 비중 카드(1·3·7·14일)는 팝업 지점까지 포함
             if D - dt.timedelta(days=pdays - 1) <= r['day'] <= D:
                 a['rev'][n] += r['paid']
                 a['q'][n] += q
