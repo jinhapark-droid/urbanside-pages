@@ -906,6 +906,7 @@ def main():
     prev3 = {D - dt.timedelta(days=i) for i in range(3, 6)}
     cs, cs14, r3, r3ch, mkq = (collections.Counter() for _ in range(5))
     p3, r3m = collections.Counter(), collections.Counter()   # 직전 3일 판매, 최근 3일 중 외부 마켓분
+    r3rev, r3rev_ch = collections.Counter(), collections.Counter()   # 최근 3일 결제금액(VAT 포함, 원화) 품목·채널별
     mix = collections.Counter()
     agg = collections.defaultdict(lambda: collections.Counter())   # 품목 → 금액·수량 합계
     weekly = collections.defaultdict(lambda: collections.Counter())  # (품목, 주 시작일) → paid, qty
@@ -919,6 +920,8 @@ def main():
         if r['day'] in win3 and not r['ch'].startswith('팝업'):
             r3[n] += q
             r3ch[r['ch']] += q
+            r3rev[n] += r['paid']
+            r3rev_ch[r['ch']] += r['paid']
             if r['mkt']:
                 r3m[n] += q
         if r['day'] in prev3 and not r['ch'].startswith('팝업'):
@@ -983,6 +986,8 @@ def main():
                                                                    ('real_qty', 'real_qty'))}})
 
     insights = make_insights(D, win3, r3, p3, r3m, r3ch, {i['name']: i for i in inventory}, {p['name']: p for p in products})
+    insights['rev_items'] = [{'name': n, 'rev': round(v), 'qty': int(r3[n])} for n, v in r3rev.most_common() if v > 0]
+    insights['rev_channels'] = [{'ch': c, 'rev': round(v)} for c, v in r3rev_ch.most_common() if v > 0]
     color_size = [{'product': k[0], 'color': k[1], 'size': k[2], 'qty': v, 'qty14': cs14.get(k, 0)} for k, v in sorted(cs.items()) if v]
     recent = [{'name': n, 'recent3d_qty': int(r3.get(n, 0))} for n in NAMES]
     price_weekly = [{'name': n, 'week': wk.isoformat(), 'qty': int(v['qty']), 'avg_price': round(v['paid'] / v['qty'])}

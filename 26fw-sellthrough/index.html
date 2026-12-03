@@ -99,6 +99,21 @@ button{font:inherit;color:inherit}
 .mrow .meta{grid-column:2/4;font-size:12.5px;color:var(--t3);margin-top:-4px}
 .mrow .meta .c{color:var(--red)}
 
+/* 월별 + 최근 3일 매출 비중 나란히 */
+.duo{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:900px){.duo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.r3tot{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:-6px 0 12px}
+.r3tot small{font-size:14px;font-weight:600;color:var(--t3);margin-left:6px}
+.r3mix{height:10px;border-radius:999px;overflow:hidden;display:flex;background:var(--soft)}
+.r3mix i{display:block;height:100%}
+.r3leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 16px;font-size:12.5px;color:var(--t2)}
+.r3leg span{display:inline-flex;align-items:center;gap:5px}.r3leg b{width:8px;height:8px;border-radius:2px;display:inline-block}
+.r3list{display:flex;flex-direction:column;gap:10px}
+.r3row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.r3row .nm{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3row .v{font-size:14px;font-weight:700;white-space:nowrap}.r3row .v small{color:var(--t3);font-weight:500;margin-left:4px}
+.r3row .bar{grid-column:1/3;height:6px}
+
 /* 품목 */
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
 .search{flex:1 1 200px;min-width:0;height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font:inherit;font-size:15px;color:var(--t1);outline:2px solid transparent}
@@ -255,10 +270,18 @@ button{font:inherit;color:inherit}
     <div class="kpi"><div class="lab">예상 최종 매출</div><div class="val tnum" id="pv-val">—</div><div class="sub" id="pv-sub">—</div></div>
   </section>
 
+  <div class="duo">
   <section class="card">
     <div class="card-h"><div><h2>월별 목표 대비 실적</h2><p class="desc">막대 = 실매출(취소 차감) · 세로선 = 목표</p></div></div>
     <div class="months" id="months"></div>
   </section>
+  <section class="card" id="r3card">
+    <div class="card-h"><div><h2>최근 3일 매출 비중</h2><p class="desc" id="r3desc">—</p></div></div>
+    <div class="r3tot tnum" id="r3tot"></div>
+    <div class="mix r3mix" id="r3mix"></div><div class="r3leg" id="r3leg"></div>
+    <div class="r3list" id="r3list"></div>
+  </section>
+  </div>
 
   <section class="card">
     <div class="card-h"><div><h2>품목별 현황</h2><p class="desc">23개 품목 · 누르면 가격 추이·채널·컬러/사이즈별 실재고</p></div>
@@ -411,6 +434,20 @@ function render(D){
   $('months').innerHTML=D.monthly.map(r=>{const done=r.target>0&&r.actual>=r.target,p=r.target?r.actual/r.target:0;
     return `<div class="mrow"><div class="m">${esc(r.month)}</div><div class="bar"><i style="width:${Math.min(100,r.actual/max*100)}%;background:var(--${done?'green':'blue'})"></i><em style="left:${Math.min(100,r.target/max*100)}%"></em></div><div class="amt tnum">${r.actual?eok(r.actual):'—'}</div>
       <div class="meta">목표 ${eok(r.target)} · 달성 ${pct(p)}${cxM[r.month]?` · <span class="c">취소 ${eok(cxM[r.month])}</span>`:''}</div></div>`;}).join('');
+
+  // 최근 3일 매출 비중 (주문 원본 결제금액, 팝업 제외)
+  const IR=D.insights||{},RI=IR.rev_items||[],RC=IR.rev_channels||[];
+  if(RI.length){const tot=RI.reduce((a,r)=>a+r.rev,0),md=s=>s.slice(5).replace('-','/');
+    const sn=n=>n.replace(/^(에일러론|제로인 옥타|써모코어|플랩 90 폴라텍 알파 다이렉트|플랩 190 폴라텍 알파 다이렉트|미스릴 옥타|이지모드|플랩)\s+/,'');
+    $('r3desc').textContent=`${md(IR.start)}~${md(IR.end)} 결제 · 팝업 제외 · VAT 포함`;
+    $('r3tot').innerHTML=`${eok(tot)}원<small>${won(RI.reduce((a,r)=>a+r.qty,0))}개</small>`;
+    $('r3mix').innerHTML=RC.map(c=>`<i title="${esc(c.ch)} ${pct(c.rev/tot)}" style="width:${c.rev/tot*100}%;background:${CH_COLOR[c.ch]||'#B0B8C1'}"></i>`).join('');
+    $('r3leg').innerHTML=RC.map(c=>`<span><b style="background:${CH_COLOR[c.ch]||'#B0B8C1'}"></b>${esc(c.ch)} ${pct(c.rev/tot)}</span>`).join('');
+    const TOP=6,top=RI.slice(0,TOP),rest=RI.slice(TOP),restRev=rest.reduce((a,r)=>a+r.rev,0),mx=top[0].rev;
+    const row=(nm,rev,qty,w,c)=>`<div class="r3row"><div class="nm" title="${esc(nm)}">${esc(nm)}</div><div class="v tnum">${pct(rev/tot)}<small>${eok(rev)} · ${won(qty)}개</small></div><div class="bar"><i style="width:${w}%;background:var(--${c})"></i></div></div>`;
+    $('r3list').innerHTML=top.map(r=>row(sn(r.name),r.rev,r.qty,r.rev/mx*100,'blue')).join('')+
+      (rest.length?row(`그 외 ${rest.length}개 품목`,restRev,rest.reduce((a,r)=>a+r.qty,0),restRev/mx*100,'t4'):'');
+  }else $('r3card').style.display='none';
 
   // ── 공통 조각 ──
   const sumKey=(m,f)=>m?Object.values(m).reduce((a,v)=>a+(v[f]||0),0):0;
