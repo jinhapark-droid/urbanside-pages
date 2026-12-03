@@ -276,7 +276,7 @@ button{font:inherit;color:inherit}
     <ul>
       <li><b>창고 재고</b>와 <b>팝업 재고</b>는 따로 보여줘요. 창고 = 재고관리시트 최근 17:00 기준(불량 제외 가용재고), 팝업 = 아난티 코브·더현대 오모테산도·더현대 충청 잔여.</li>
       <li><b>실재고</b> = 창고 − 출고대기(결제됐지만 아직 안 나간 수량) + 회수 중인 반품 + 팝업. 재고 없이 받은 주문은 "미출고"로 따로 표시해요.</li>
-      <li><b>소진율(발주 대비)</b> = 판매 ÷ 발주. <b>재고 대비</b> = 판매 ÷ (판매 + 실재고).</li>
+      <li><b>소진율(입고 대비)</b> = 판매 ÷ 실제 입고 수량(허브 02_제품마스터, 12/3부터 발주→입고 기준). <b>재고 대비</b> = 판매 ÷ (판매 + 실재고).</li>
       <li><b>객단가</b> = 쿠폰·적립금·할인 반영 후 실결제가 ÷ 수량. <b>할인율</b> = (정가 − 객단가) ÷ 정가. 원화 정가와 비교하려고 국내 판매만 써요(일본몰·오모테산도 제외).</li>
       <li><b>CM2</b> = 매출(VAT 제외) − 원가 − 채널수수료 − 운송비 − AS 예비비 3% − 반품·교환 왕복 운송비. 마케팅비 차감 전. 원가·수수료·운송비는 재무모델 허브 입력값을 쓰고, 무신사는 정산금액으로 실제 수수료를 계산해요. <span id="feenote"></span></li>
       <li>매출·판매수량은 허브 기준이고 <b>취소·반품을 뺀 순매출</b>이에요. 컬러·사이즈·가격·CM2는 주문 원본(무신사 포함)+팝업 기준이라 품목 합계와 1~2% 차이 날 수 있어요.</li>
@@ -490,11 +490,11 @@ function render(D){
   // ── 품목 리스트 (보기 전환) ──
   let view='stock',sortKey='rev';
   const SORTS={stock:[['rev','매출순'],['low','소진율 낮은순'],['r3','최근 3일순'],['real','실재고 많은순']],price:[['rev','매출순'],['dc','할인율 높은순'],['cm','CM2율 낮은순']]};
-  const HEAD={stock:['품목','판매/발주','최근 3일','<span class="stl">소진율 (발주 대비)</span>','창고','팝업','재고 대비','실재고',''],
+  const HEAD={stock:['품목','판매/입고','최근 3일','<span class="stl">소진율 (입고 대비)</span>','창고','팝업','재고 대비','실재고',''],
               price:['품목','판매','매출','<span class="stl">주별 실판매가 · 점선 = 정가</span>','정가','객단가','할인율','CM2율','']};
   function cells(r){const i=inv[r.name]||{},real=i.real_qty||0,t=tone(r.sell_through);
     if(view==='stock')return `
-      <div class="n n1 tnum"><small>판매/발주</small><span>${won(r.sold_qty)}<span class="sub">/${won(r.moq)}</span></span></div>
+      <div class="n n1 tnum"><small>판매/입고</small><span>${won(r.sold_qty)}<span class="sub">/${won(r.moq)}</span></span></div>
       <div class="n n2 tnum"><small>최근 3일</small>${recent[r.name]!==undefined?won(recent[r.name]):'—'}</div>
       <div class="st"><div class="bar"><i style="width:${Math.min(100,r.sell_through*100)}%;background:var(--${t})"></i><em style="left:${Math.min(100,target*100)}%"></em></div><b class="tnum" style="color:var(--${t})">${pct(r.sell_through)}</b></div>
       <div class="n n3 wh tnum"><small>창고</small>${won(i.available_qty||0)}</div>
