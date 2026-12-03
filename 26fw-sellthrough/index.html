@@ -286,7 +286,7 @@ button{font:inherit;color:inherit}
     <div class="months" id="months"></div>
   </section>
   <section class="card" id="r3card">
-    <div class="card-h"><div><h2 id="r3title">최근 3일 매출 비중</h2><p class="desc" id="r3desc">—</p></div><div class="seg" id="r3seg"><button data-p="1">1일</button><button data-p="3" class="on">3일</button><button data-p="7">7일</button><button data-p="14">14일</button></div></div>
+    <div class="card-h"><div><h2 id="r3title">최근 1일 매출 비중</h2><p class="desc" id="r3desc">—</p></div><div class="seg" id="r3seg"><button data-p="1" class="on">1일</button><button data-p="3">3일</button><button data-p="7">7일</button><button data-p="14">14일</button></div></div>
     <div class="r3tot tnum" id="r3tot"></div>
     <div class="mix r3mix" id="r3mix"></div><div class="r3leg" id="r3leg"></div>
     <div class="r3list" id="r3list"></div>
@@ -471,7 +471,7 @@ function render(D){
     const itemRow=r=>row(r.name,r.rev,r.qty,r.rev/mx*100,'blue','컬러·사이즈 보기',breakdown(r.name));
     $('r3list').innerHTML=top.map(itemRow).join('')+
       (rest.length?row(`그 외 ${rest.length}개 품목`,restRev,rest.reduce((a,r)=>a+r.qty,0),restRev/mx*100,'t4','품목 펼치기',`<div class="r3more">${rest.map(itemRow).join('')}</div>`):'');}
-  if(Object.keys(RS).length){document.querySelectorAll('#r3seg button').forEach(b=>b.onclick=()=>drawShare(b.dataset.p));drawShare('3');}
+  if(Object.keys(RS).length){document.querySelectorAll('#r3seg button').forEach(b=>b.onclick=()=>drawShare(b.dataset.p));drawShare('1');}
   else $('r3card').style.display='none';
 
   // ── 공통 조각 ──
