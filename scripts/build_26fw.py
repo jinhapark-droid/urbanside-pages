@@ -810,8 +810,12 @@ def validate(new, prev, notes):
     for n, r in inv.items():
         if sz_w[n] != r['available_qty'] or sz_p[n] != r['popup_available_qty']:
             errs.append(f'{n}: 사이즈별 합계({sz_w[n]}/{sz_p[n]})가 품목 재고({r["available_qty"]}/{r["popup_available_qty"]})와 다름')
+    # 창고 음수(재고 없이 나간 수량)는 실재고에서 0으로 본다 → 사이즈별 max(창고, 0) 합으로 검산
+    pos_w = collections.Counter()
+    for r in new['inventory_by_size']:
+        pos_w[r['product']] += max(r['available_qty'], 0)
     for r in new['inventory']:
-        if r['real_qty'] != r['available_qty'] - r['pending_qty'] + r['returning_qty'] + r['popup_available_qty']:
+        if r['real_qty'] != pos_w[r['name']] - r['pending_qty'] + r['returning_qty'] + r['popup_available_qty']:
             errs.append(f"{r['name']}: 실재고 계산 불일치")
     wh = sum(r['available_qty'] for r in new['inventory'])
     pop = sum(r['popup_available_qty'] for r in new['inventory'])
