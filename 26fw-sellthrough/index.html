@@ -592,7 +592,7 @@ function render(D){
   draw();
 
   // 출처
-  $('built').textContent=`${meta.built_at_kst||'—'} 갱신 · 자동 매일 오전·오후(GitHub 사정으로 늦어질 수 있음) + 상단 ‘지금 업데이트’`;
+  $('built').textContent=`${meta.built_at_kst||'—'} 갱신 · 자동 매일 오전 10시 + 상단 ‘지금 업데이트’`;
   $('src').innerHTML=(meta.sources||[]).map(s=>`<dt>${esc(s.label)}</dt><dd>${esc(s.note)}${s.modified_kst?` · 파일 수정 ${esc(s.modified_kst)}`:''}<span>${esc(s.file)}</span></dd>`).join('');
 }
 </script>
