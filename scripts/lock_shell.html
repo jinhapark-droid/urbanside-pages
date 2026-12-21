@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F2F4F6;--surface:#fff;--surface2:#F9FAFB;--ink:#191F28;--ink2:#4E5968;--ink3:#8B95A1;--line:#E5E8EB;--blue:#3182F6;--blue-bg:#EBF2FE;--red:#F04452;--red-bg:#FEF0F1;--orange:#E8890C;--orange-bg:#FFF4E6;--green:#00A870;--green-bg:#E7F9F3}
+@media (prefers-color-scheme: dark){:root{--bg:#13161C;--surface:#1C2028;--surface2:#20242D;--ink:#F2F4F6;--ink2:#B0B8C1;--ink3:#6B7684;--line:#2E333D;--blue:#5B9EFF;--blue-bg:#1B2A42;--red:#FF6B74;--red-bg:#3A1E22;--orange:#FFB366;--orange-bg:#3A2C18;--green:#3DDBA8;--green-bg:#153A30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:32px 16px 72px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:6px}
+h1{font-size:25px;font-weight:800;margin:0 0 8px;letter-spacing:-.02em;line-height:1.35}
+.sub{font-size:14.5px;color:var(--ink2)}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 16px}
+.nav a{font-size:13px;font-weight:600;color:var(--ink2);background:var(--surface);padding:7px 12px;border-radius:999px;text-decoration:none}
+.card{background:var(--surface);border-radius:20px;padding:22px 20px;margin-bottom:14px}
+.card h2{font-size:17px;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+.card h3{font-size:14.5px;font-weight:700;margin:18px 0 8px}
+p{margin:0 0 10px;font-size:14.5px}
+.lead{font-size:15.5px;font-weight:600}
+ul,ol{margin:0 0 10px;padding-left:20px;font-size:14.5px} li{margin:4px 0}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 14px}
+.k{background:var(--surface2);border-radius:14px;padding:13px}
+.k .l{font-size:12px;color:var(--ink2)} .k .v{font-size:20px;font-weight:800;margin-top:3px;letter-spacing:-.02em} .k .s{font-size:11.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 10px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{font-size:12px;color:var(--ink3);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td.l{text-align:left}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink3)}
+tr.hl td{background:var(--blue-bg)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{background:var(--green-bg);color:var(--green)} .bad{background:var(--red-bg);color:var(--red)} .warn{background:var(--orange-bg);color:var(--orange)} .info{background:var(--blue-bg);color:var(--blue)}
+.callout{border-radius:14px;padding:14px 16px;margin:10px 0;font-size:14px}
+.callout.bad{background:var(--red-bg);color:var(--ink)} .callout.ok{background:var(--green-bg);color:var(--ink)} .callout.info{background:var(--blue-bg);color:var(--ink)}
+.callout b{color:inherit}
+.formula{font-size:15px;font-weight:700;background:var(--surface2);border-radius:12px;padding:12px 14px;margin:8px 0 12px;text-align:center}
+.muted{color:var(--ink3);font-size:12.5px}
+.tag{font-size:11.5px;color:var(--ink3);font-weight:500}
+a{color:var(--blue)}
+footer{font-size:12px;color:var(--ink3);line-height:1.7;margin-top:18px}
+.scroll{overflow-x:auto}
+table.lt th,table.lt td{text-align:left}
+@media (max-width:620px){.kgrid{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}table{font-size:12.5px}}
+</style>
+<style>
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.mo{background:var(--surface2);border-radius:14px;padding:12px 12px 10px}
+.mo .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.mo .mn{font-size:15px;font-weight:800}
+.mo .mv{font-size:12px;color:var(--ink3);font-weight:600}
+.mo ul{margin:0;padding-left:0;list-style:none;font-size:12.5px;line-height:1.5}
+.mo li{margin:3px 0;padding-left:0}
+.mo.low{outline:2px solid var(--orange-bg)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dc{background:var(--green)} .da{background:var(--blue)} .dg{background:#A259FF} .dd{background:var(--red)} .dk{background:var(--orange)}
+.legend{font-size:12px;color:var(--ink2);margin:0 0 8px} .legend span{margin-right:12px}
+.bar{height:8px;border-radius:4px;background:var(--blue);display:inline-block;vertical-align:middle}
+@media (max-width:620px){.cal{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+.lockscreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.lockcard{background:var(--surface);border-radius:20px;padding:32px 28px;max-width:320px;width:100%;text-align:center}
+.licon{width:44px;height:44px;border-radius:14px;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:20px}
+.lockcard h2{font-size:18px;margin:0 0 6px} .lockcard p{font-size:13px;color:var(--ink2);margin:0 0 18px}
+#pw-input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:var(--surface2);color:var(--ink);margin-bottom:10px}
+#pw-btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.lerr{font-size:12.5px;color:var(--red);margin-top:10px;min-height:16px}
+</style>
+</head><body>
+<div id="lock" class="lockscreen">
+  <div class="lockcard">
+    <div class="licon">🔒</div>
+    <h2>비밀번호가 필요해요</h2>
+    <p>__TITLE__</p>
+    <input id="pw-input" type="password" inputmode="numeric" placeholder="비밀번호" autofocus>
+    <button id="pw-btn">확인</button>
+    <div class="lerr" id="pw-err"></div>
+  </div>
+</div>
+<div id="main" style="display:none"></div>
+<script>
+const ENC = __ENC__;
+function b64ToBuf(b64){const bin=atob(b64);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return buf;}
+async function unlock(password){
+  const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64ToBuf(ENC.salt), iterations:100000, hash:"SHA-256"}, baseKey, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBuf(ENC.iv)}, key, b64ToBuf(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function tryUnlock(){
+  try {
+    const D = await unlock(document.getElementById('pw-input').value);
+    document.getElementById('lock').style.display = 'none';
+    const m = document.getElementById('main'); m.innerHTML = D.html; m.style.display = 'block';
+  } catch (e) { document.getElementById('pw-err').textContent = '비밀번호가 맞지 않아요'; }
+}
+document.getElementById('pw-btn').onclick = tryUnlock;
+document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+</script>
+</body>
+</html>
